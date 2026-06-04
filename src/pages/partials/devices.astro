@@ -1,0 +1,43 @@
+---
+const DEVICES = [
+  { name: "Teensy 4.1", soc: "iMXRT1062", status: "pass", jobs: 24, free: true },
+  { name: "RP2040-W", soc: "RP2040", status: "running", jobs: 11, free: true },
+  { name: "Arduino Uno R4", soc: "RA4M1", status: "pass", jobs: 8, free: true },
+  { name: "ESP32-S3", soc: "Xtensa LX7", status: "fail", jobs: 5, free: false },
+  { name: "STM32H7", soc: "Cortex-M7", status: "queued", jobs: 0, free: false },
+  { name: "Raspberry Pi 5", soc: "BCM2712", status: "pass", jobs: 17, free: true },
+];
+---
+<div style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+  <div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+      <span style="width:24px;height:1px;background:var(--green-500);"></span>
+      <span style="font:var(--text-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--green-500);">Device matrix</span>
+    </div>
+    <p style="font:var(--text-body);color:var(--fg-secondary);margin:0;max-width:560px;">Real silicon, provisioned on demand. We match your firmware to the hardware environment — no rig to maintain.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+    {DEVICES.map((d) => (
+      <button
+        hx-get="/partials/newtest"
+        hx-target="#app-content"
+        style={`text-align:left;cursor:pointer;background:var(--bg-raised);border:1px solid ${d.status === "running" ? "var(--border-green)" : "var(--border-default)"};border-radius:var(--r-md);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:${d.status === "running" ? "var(--glow-green)" : "none"};transition:all .15s;`}
+        onmouseenter="this.style.background='var(--bg-overlay)'"
+        onmouseleave="this.style.background='var(--bg-raised)'"
+      >
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--green-500)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="8" height="8" x="8" y="8" rx="1"/></svg>
+          <span class={d.status === "running" || d.status === "queued" ? "bi-pulse" : ""} style={`width:8px;height:8px;border-radius:50%;background:var(--${d.status === "running" ? "info" : d.status === "queued" ? "warn" : d.status === "fail" ? "fail" : "pass"});box-shadow:${d.status === "pass" || d.status === "running" ? `0 0 7px var(--${d.status === "running" ? "info" : "pass"})` : "none"};display:inline-block;flex-shrink:0;`}></span>
+        </div>
+        <div>
+          <div style="font:500 15px var(--font-sans);color:var(--fg-primary);">{d.name}</div>
+          <div style="font:var(--text-mono-sm);color:var(--fg-tertiary);margin-top:2px;">{d.soc}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border-subtle);padding-top:10px;">
+          <span style="font:var(--text-mono-sm);color:var(--fg-secondary);">{d.jobs} jobs</span>
+          <span style="font:var(--text-label);letter-spacing:.08em;text-transform:uppercase;color:var(--${d.free ? "green-500" : "fg-tertiary"});">{d.free ? "Hobby ok" : "Pro"}</span>
+        </div>
+      </button>
+    ))}
+  </div>
+</div>

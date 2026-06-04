@@ -1,0 +1,118 @@
+---
+const id = Astro.url.searchParams.get("id");
+
+const RUNS = [
+  { id: "a3f9c1d", branch: "main", msg: "fix: pwm duty cycle rounding", device: "Teensy 4.1", status: "running", pass: 142, fail: 3, dur: "38.4s", when: "live", who: "dluman" },
+  { id: "7b2e80a", branch: "main", msg: "feat: add i2c sensor handshake suite", device: "RP2040-W", status: "pass", pass: 96, fail: 0, dur: "21.7s", when: "12m ago", who: "dluman" },
+  { id: "c14d5f3", branch: "pr/214", msg: "refactor: split adc noise tests", device: "ESP32-S3", status: "fail", pass: 51, fail: 4, dur: "44.1s", when: "31m ago", who: "mreyes" },
+  { id: "9e0a7c2", branch: "main", msg: "chore: bump toolchain to 13.2", device: "Arduino Uno R4", status: "pass", pass: 88, fail: 0, dur: "18.0s", when: "1h ago", who: "dluman" },
+  { id: "f5b1234", branch: "pr/210", msg: "test: flaky timer reproduction", device: "STM32H7", status: "warn", pass: 73, fail: 1, dur: "52.6s", when: "2h ago", who: "kpatel" },
+  { id: "2d88e10", branch: "main", msg: "feat: gpio toggle latency benchmark", device: "Raspberry Pi 5", status: "pass", pass: 120, fail: 0, dur: "29.3s", when: "3h ago", who: "mreyes" },
+];
+
+const r = RUNS.find((run) => run.id === id) || RUNS[0];
+
+function genWave(seed: number, n = 14, hi = 30, lo = 96) {
+  const pts: string[] = [];
+  let x = 0;
+  let level = lo;
+  const step = 700 / n;
+  for (let i = 0; i <= n; i++) {
+    const flip = ((seed * 9301 + i * 49297) % 233280) / 233280 > 0.5;
+    level = flip ? hi : lo;
+    pts.push(`${x.toFixed(0)},${level}`);
+    x += step;
+    pts.push(`${x.toFixed(0)},${level}`);
+  }
+  return pts.join(" ");
+}
+
+const LOG_LINES = [
+  { t: "00.04", c: "var(--fg-tertiary)", txt: "$ bigiron run --device teensy-4.1 --suite ./tests" },
+  { t: "00.06", c: "var(--info)", txt: "→ provisioning hardware environment…" },
+  { t: "00.41", c: "var(--green-300)", txt: "✓ device acquired · teensy-4.1 · fw a3f9c1d" },
+  { t: "00.42", c: "var(--fg-secondary)", txt: "  flashing firmware (148.2 KB)…" },
+  { t: "01.10", c: "var(--green-300)", txt: "✓ flash ok · booting" },
+  { t: "01.88", c: "var(--fg-secondary)", txt: "  RUN  gpio::toggle_latency" },
+  { t: "02.31", c: "var(--pass)", txt: "  PASS gpio::toggle_latency (0.42s)" },
+  { t: "02.33", c: "var(--fg-secondary)", txt: "  RUN  i2c::sensor_handshake" },
+  { t: "03.02", c: "var(--pass)", txt: "  PASS i2c::sensor_handshake (0.69s)" },
+  { t: "03.05", c: "var(--fg-secondary)", txt: "  RUN  pwm::duty_cycle_sweep" },
+  { t: "04.18", c: "var(--fail)", txt: "  FAIL pwm::duty_cycle_sweep — expected 50.0% got 47.3%" },
+  { t: "04.20", c: "var(--fg-secondary)", txt: "  RUN  adc::noise_floor" },
+  { t: "05.01", c: "var(--pass)", txt: "  PASS adc::noise_floor (0.81s)" },
+  { t: "05.04", c: "var(--green-300)", txt: "✓ 142 passed · 3 failed · 38.4s · device released" },
+];
+---
+<div style="padding:24px;display:flex;flex-direction:column;gap:18px;">
+  <div style={`background:var(--bg-raised);border:1px solid ${r.status === "running" ? "var(--border-green)" : "var(--border-default)"};border-radius:var(--r-lg);padding:18px;box-shadow:${r.status === "running" ? "var(--glow-green)" : "var(--shadow-2)"};`}>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <span style="width:24px;height:1px;background:var(--green-500);"></span>
+          <span style="font:var(--text-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--green-500);">Test run</span>
+        </div>
+        <div style="font:600 22px var(--font-sans);letter-spacing:-.01em;color:var(--fg-primary);">{r.msg}</div>
+        <div style="font:var(--text-mono-sm);color:var(--fg-tertiary);margin-top:6px;">{r.id} · {r.branch} · triggered by {r.who}</div>
+      </div>
+      <span style={`display:inline-flex;align-items:center;gap:7px;font:var(--text-label);letter-spacing:0.06em;text-transform:uppercase;padding:4px 10px;border-radius:var(--r-pill);color:var(--${r.status === "running" ? "info" : r.status === "warn" ? "warn" : r.status === "fail" ? "fail" : "pass"});border:1px solid ${r.status === "running" ? "rgba(74,163,217,.4)" : r.status === "warn" ? "rgba(245,185,69,.4)" : r.status === "fail" ? "rgba(255,82,71,.4)" : "var(--border-green)"};background:${r.status === "running" ? "var(--info-bg)" : r.status === "warn" ? "var(--warn-bg)" : r.status === "fail" ? "var(--fail-bg)" : "var(--pass-bg)"};`}>
+        <span class={r.status === "running" ? "bi-pulse" : ""} style={`width:8px;height:8px;border-radius:50%;background:var(--${r.status === "running" ? "info" : r.status === "warn" ? "warn" : r.status === "fail" ? "fail" : "pass"});box-shadow:${r.status === "pass" || r.status === "running" ? `0 0 7px var(--${r.status === "running" ? "info" : "pass"})` : "none"};display:inline-block;flex-shrink:0;`}></span>
+        {r.pass} / {r.pass + r.fail} pass
+      </span>
+    </div>
+    <div style="display:flex;gap:28px;margin-top:18px;flex-wrap:wrap;">
+      {[["Device", r.device], ["Duration", r.dur], ["Passed", String(r.pass)], ["Failed", String(r.fail)], ["Coverage", "91.4%"]].map((k) => (
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <span style="font:var(--text-label);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-tertiary);">{k[0]}</span>
+          <span style={`font:var(--text-mono);color:${k[0] === "Failed" && r.fail ? "var(--fail)" : "var(--fg-primary)"};`}>{k[1]}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+    <div style="background:var(--bg-raised);border:1px solid var(--border-default);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow-2);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="width:24px;height:1px;background:var(--info);"></span>
+          <span style="font:var(--text-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--info);">Signal traces</span>
+        </div>
+        <span style="font:var(--text-mono-sm);color:var(--fg-tertiary);">captured on hardware</span>
+      </div>
+      <div style="position:relative;height:200px;border-radius:var(--r-md);overflow:hidden;background:var(--bg-inset);background-image:linear-gradient(var(--border-subtle) 1px,transparent 1px),linear-gradient(90deg,var(--border-subtle) 1px,transparent 1px);background-size:32px 32px;border:1px solid var(--border-default);">
+        <svg viewBox="0 0 700 130" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
+          <polyline class="bi-draw" fill="none" stroke="var(--trace-1)" stroke-width="2.5" stroke-dasharray="2000" points={genWave(3, 14, 30, 96)} />
+          <polyline class="bi-draw" fill="none" stroke="var(--trace-2)" stroke-width="2" stroke-dasharray="2000" style="animation-delay:0.12s;" points={genWave(7, 18, 32, 94)} />
+          <polyline class="bi-draw" fill="none" stroke="var(--trace-3)" stroke-width="1.75" opacity="0.8" stroke-dasharray="2000" style="animation-delay:0.24s;" points={genWave(11, 10, 34, 92)} />
+        </svg>
+        <div style="position:absolute;top:10px;left:12px;display:flex;gap:14px;">
+          <span style="display:inline-flex;align-items:center;gap:6px;font:var(--text-mono-sm);color:var(--fg-secondary);"><span style="width:9px;height:2px;background:var(--trace-1);display:inline-block;"></span>GPIO13</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;font:var(--text-mono-sm);color:var(--fg-secondary);"><span style="width:9px;height:2px;background:var(--trace-2);display:inline-block;"></span>I2C-SCL</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;font:var(--text-mono-sm);color:var(--fg-secondary);"><span style="width:9px;height:2px;background:var(--trace-3);display:inline-block;"></span>PWM-A</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--bg-raised);border:1px solid var(--border-default);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow-2);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="width:24px;height:1px;background:var(--green-500);"></span>
+          <span style="font:var(--text-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--green-500);">Live log</span>
+        </div>
+        <span style="display:inline-flex;align-items:center;gap:6px;font:var(--text-mono-sm);color:var(--green-300);">
+          <span class="bi-pulse" style="width:8px;height:8px;border-radius:50%;background:var(--info);box-shadow:0 0 7px var(--info);display:inline-block;flex-shrink:0;"></span>
+          streaming
+        </span>
+      </div>
+      <div style="height:210px;overflow:auto;background:var(--bg-inset);border:1px solid var(--border-default);border-radius:var(--r-md);padding:14px 16px;font:var(--text-mono-sm);">
+        {LOG_LINES.map((l) => (
+          <div style={`display:flex;gap:14px;padding:1.5px 0;color:${l.c};`}>
+            <span style="color:var(--fg-tertiary);flex-shrink:0;opacity:0.7;">{l.t}</span>
+            <span style="white-space:pre-wrap;">{l.txt}</span>
+          </div>
+        ))}
+        <span style="display:inline-block;width:8px;height:14px;background:var(--green-500);vertical-align:middle;animation:bi-blink 1s steps(2) infinite;"></span>
+      </div>
+    </div>
+  </div>
+</div>

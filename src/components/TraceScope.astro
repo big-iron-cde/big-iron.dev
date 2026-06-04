@@ -1,0 +1,46 @@
+---
+interface Props {
+  channels: { label: string; color: string; seed: number; w?: number; n?: number; opacity?: number }[];
+  height?: number;
+  animate?: boolean;
+}
+const { channels, height = 200, animate = true } = Astro.props;
+
+function genWave(seed: number, n = 14, hi = 30, lo = 96) {
+  const pts: string[] = [];
+  let x = 0;
+  let level = lo;
+  const step = 700 / n;
+  for (let i = 0; i <= n; i++) {
+    const flip = ((seed * 9301 + i * 49297) % 233280) / 233280 > 0.5;
+    level = flip ? hi : lo;
+    pts.push(`${x.toFixed(0)},${level}`);
+    x += step;
+    pts.push(`${x.toFixed(0)},${level}`);
+  }
+  return pts.join(" ");
+}
+---
+<div class="bi-trace-scope" style={`height:${height}px;`}>
+  <svg viewBox="0 0 700 130" preserveAspectRatio="none" class="bi-trace-scope-svg">
+    {channels.map((ch, i) => (
+      <polyline
+        class={animate ? "bi-draw" : ""}
+        fill="none"
+        stroke={ch.color}
+        stroke-width={ch.w || 2}
+        opacity={ch.opacity || 1}
+        stroke-dasharray={animate ? 2000 : undefined}
+        style={animate ? `animation-delay:${i * 0.12}s;` : ""}
+        points={genWave(ch.seed, ch.n || 14, 28 + i * 2, 100 - i * 2)}
+      />
+    ))}
+  </svg>
+  <div class="bi-trace-scope-legend">
+    {channels.map((ch) => (
+      <span class="bi-trace-scope-legend-item">
+        <span class="bi-trace-scope-swatch" style={`background:${ch.color};`}></span>{ch.label}
+      </span>
+    ))}
+  </div>
+</div>

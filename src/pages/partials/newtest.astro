@@ -1,0 +1,55 @@
+---
+---
+<div style="padding:24px;display:flex;justify-content:center;">
+  <div style="width:100%;max-width:620px;display:flex;flex-direction:column;gap:18px;">
+    <div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <span style="width:24px;height:1px;background:var(--green-500);"></span>
+        <span style="font:var(--text-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--green-500);">New test</span>
+      </div>
+      <h2 style="font:600 26px var(--font-sans);letter-spacing:-.02em;color:var(--fg-primary);margin:0;">Submit firmware to real hardware.</h2>
+      <p style="font:var(--text-body);color:var(--fg-secondary);margin:8px 0 0;">We'll match your environment, flash, run, and stream results back.</p>
+    </div>
+    <div style="background:var(--bg-raised);border:1px solid var(--border-default);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow-2);display:flex;flex-direction:column;gap:18px;">
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <span style="font:var(--text-mono-sm);color:var(--fg-secondary);">Repository<span style="color:var(--green-500);"> *</span></span>
+        <input style="font:var(--text-mono);background:var(--bg-inset);border:1px solid var(--border-default);border-radius:var(--r-sm);padding:10px 12px;color:var(--fg-primary);width:100%;box-sizing:border-box;" value="bigiron/firmware-ci" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <span style="font:var(--text-mono-sm);color:var(--fg-secondary);">Branch<span style="color:var(--green-500);"> *</span></span>
+          <input style="font:var(--text-mono);background:var(--bg-inset);border:1px solid var(--border-default);border-radius:var(--r-sm);padding:10px 12px;color:var(--fg-primary);width:100%;box-sizing:border-box;" value="main" />
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <span style="font:var(--text-mono-sm);color:var(--fg-secondary);">Test suite</span>
+          <input style="font:var(--text-mono);background:var(--bg-inset);border:1px solid var(--border-default);border-radius:var(--r-sm);padding:10px 12px;color:var(--fg-primary);width:100%;box-sizing:border-box;" value="./tests" />
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <span style="font:var(--text-mono-sm);color:var(--fg-secondary);">Target device</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          {["Teensy 4.1", "RP2040-W", "Arduino Uno R4", "Raspberry Pi 5", "ESP32-S3"].map((d, i) => (
+            <button style={`font:var(--text-mono-sm);padding:8px 13px;border-radius:var(--r-sm);cursor:pointer;border:1px solid ${i === 0 ? "var(--border-green)" : "var(--border-default)"};background:${i === 0 ? "var(--green-900)" : "var(--bg-inset)"};color:${i === 0 ? "var(--green-300)" : "var(--fg-secondary)"};`}>{d}</button>
+          ))}
+        </div>
+        <span style="font:var(--text-mono-sm);color:var(--fg-tertiary);">Hobby tier: Arduino, Teensy, Raspberry Pi.</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border-subtle);padding-top:16px;">
+        <span style="display:inline-flex;align-items:center;gap:8px;font:var(--text-mono-sm);color:var(--fg-tertiary);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+          Runs on push via GitHub CI/CD
+        </span>
+        <button
+          hx-get="/partials/detail?id=a3f9c1d"
+          hx-target="#app-content"
+          style="font:500 15px/1 var(--font-sans);padding:14px 22px;border-radius:var(--r-sm);border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .16s cubic-bezier(.2,.8,.2,1);white-space:nowrap;background:var(--green-500);color:var(--fg-inverse);"
+          onmouseenter="this.style.background='var(--green-600)'"
+          onmouseleave="this.style.background='var(--green-500)'"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          Run on Teensy 4.1
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,14 @@
+---
+interface Props {
+  size?: number;
+  withWord?: boolean;
+  wordSize?: number;
+}
+const { size = 28, withWord = true, wordSize = 19 } = Astro.props;
+---
+<a href="/" class="bi-logo">
+  <img src="/assets/logo-mark-transparent.png" alt="Big Iron" class="bi-logo-img" style={`height:${size}px;width:${size}px;`} />
+  {withWord && (
+    <span class="bi-logo-text" style={`font-size:${wordSize}px;`}>Big Iron</span>
+  )}
+</a>

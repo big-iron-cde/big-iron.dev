@@ -1,0 +1,20 @@
+---
+interface Props {
+  title?: string;
+}
+const { title = "Big Iron — Hardware-in-the-loop testing" } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<link rel="stylesheet" href="/colors_and_type.css">
+<link rel="stylesheet" href="/styles.css">
+<script src="https://unpkg.com/htmx.org@2.0.4" integrity="sha384-HGfztofotfshcF7+8n44JQL2o6mikh2UqIYgKbF0hW/9dM2dQTDrLcTFWJ+G5v3" crossorigin="anonymous"></script>
+</head>
+<body hx-boost="true">
+  <slot />
+</body>
+</html>

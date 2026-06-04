@@ -1,0 +1,39 @@
+---
+interface Props {
+  variant?: "primary" | "secondary" | "ghost";
+  size?: "sm" | "md" | "lg";
+  icon?: string;
+  disabled?: boolean;
+  href?: string;
+  htmx?: string;
+}
+const { variant = "primary", size = "md", icon, disabled = false, href, htmx } = Astro.props;
+
+const sizeClass = size === "sm" ? "bi-btn-sm" : size === "lg" ? "bi-btn-lg" : "";
+const variantClass = `bi-btn-${variant}`;
+const stateClass = disabled ? "bi-btn-disabled" : "";
+const Tag = href ? 'a' : 'button';
+
+const iconSize = size === "sm" ? 15 : 17;
+---
+<Tag class={`bi-btn ${variantClass} ${sizeClass} ${stateClass}`} {...(href ? { href } : { disabled })} {...(htmx ? { "hx-get": htmx, "hx-target": "body", "hx-push-url": "true" } : {})}>
+  {icon && (
+    <span class="bi-btn-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        {icon === "arrow-right" && (<><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></>)}
+        {icon === "git-branch" && (<><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></>)}
+        {icon === "play" && (<><polygon points="6 3 20 12 6 21 6 3"/></>)}
+        {icon === "cpu" && (<><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="8" height="8" x="8" y="8" rx="1"/></>)}
+        {icon === "git-commit-horizontal" && (<><circle cx="12" cy="12" r="3"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></>)}
+        {icon === "activity" && (<><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a2 2 0 0 1-3.86 0l-2.87-10.2a2 2 0 0 0-3.84 0L3.24 20.54a2 2 0 0 1-3.86 0L.93 15.11"/></>)}
+        {icon === "search" && (<><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></>)}
+        {icon === "arrow-left" && (<><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></>)}
+        {icon === "check-circle-2" && (<><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></>)}
+        {icon === "clock" && (<><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>)}
+        {icon === "gauge" && (<><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></>)}
+        {icon === "radio" && (<><path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></>)}
+      </svg>
+    </span>
+  )}
+  <slot />
+</Tag>

@@ -1,0 +1,217 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import Button from "../components/Button.astro";
+import Eyebrow from "../components/Eyebrow.astro";
+
+const tiers = [
+  {
+    name: "Hobby",
+    desc: "Build community and brand authority.",
+    monthlyPrice: "$6",
+    yearlyPrice: "$60",
+    period: "/ mo",
+    cta: { label: "Start free", variant: "secondary" as const, href: "/app" },
+    features: [
+      { text: "5 CI/CD jobs per day", included: true },
+      { text: "Basic CI/CD integration", included: true },
+      { text: "Customer support", included: true },
+      { text: "Arduino, Teensy, Raspberry Pi", included: true },
+      { text: "Network access for devices", included: false },
+      { text: "Priority customer support", included: false },
+      { text: "Integration of proprietary hardware", included: false },
+      { text: "Dedicated support team", included: false },
+    ],
+    devices: "Arduino, Teensy, Raspberry Pi",
+  },
+  {
+    name: "Startup / Education",
+    desc: "For small teams and academic labs.",
+    monthlyPrice: "$200",
+    yearlyPrice: "$2,400",
+    period: "/ mo",
+    cta: { label: "Start free", variant: "primary" as const, href: "/app" },
+    features: [
+      { text: "Unlimited CI/CD jobs", included: true },
+      { text: "Advanced CI/CD integration", included: true },
+      { text: "Priority customer support", included: true },
+      { text: "Network access for devices", included: true },
+      { text: "Commercially available devices", included: true },
+      { text: "Integration of proprietary hardware", included: false },
+      { text: "Dedicated support team", included: false },
+      { text: "Custom hardware matrices", included: false },
+    ],
+    devices: "All standard devices + network access",
+  },
+  {
+    name: "Enterprise",
+    desc: "For orgs scaling HIL at volume.",
+    monthlyPrice: "$1,500",
+    yearlyPrice: "$18,000",
+    period: "/ mo",
+    cta: { label: "Contact sales", variant: "secondary" as const, href: "/app" },
+    features: [
+      { text: "Unlimited CI/CD jobs", included: true },
+      { text: "Advanced CI/CD integration", included: true },
+      { text: "Dedicated support team", included: true },
+      { text: "Integration of proprietary hardware", included: true },
+      { text: "Network access for devices", included: true },
+      { text: "Priority hardware provisioning", included: true },
+      { text: "SOC2 / compliance reports", included: true },
+      { text: "Custom device matrices", included: true },
+    ],
+    devices: "All devices + proprietary silicon",
+  },
+];
+
+const compareRows = [
+  { feature: "CI/CD jobs per day", hobby: "5", startup: "Unlimited", enterprise: "Unlimited" },
+  { feature: "CI/CD integration", hobby: "Basic", startup: "Advanced", enterprise: "Advanced" },
+  { feature: "Customer support", hobby: "Standard", startup: "Priority", enterprise: "Dedicated team" },
+  { feature: "Standard devices", hobby: true, startup: true, enterprise: true },
+  { feature: "Network access for devices", hobby: false, startup: true, enterprise: true },
+  { feature: "Proprietary hardware integration", hobby: false, startup: false, enterprise: true },
+  { feature: "Custom device matrices", hobby: false, startup: false, enterprise: true },
+  { feature: "SOC2 / compliance reports", hobby: false, startup: false, enterprise: true },
+];
+---
+<Layout title="Pricing — Big Iron">
+  <div class="bi-pricing-page is-yearly" data-billing="yearly" style="height:100%;overflow:auto;background:var(--bg-base);">
+    <Nav />
+
+    <section class="bi-pricing-hero">
+      <Eyebrow>Pricing</Eyebrow>
+      <h1 class="bi-pricing-hero-title">
+        Pay for silicon, not seats.
+      </h1>
+      <p class="bi-pricing-hero-body">
+        Cloud subscription priced by usage and team size.
+      </p>
+
+      <div class="bi-billing-toggle" id="billing-toggle">
+        <button class="bi-billing-btn" data-period="monthly">Monthly</button>
+        <button class="bi-billing-btn bi-billing-btn-active" data-period="yearly">Yearly</button>
+      </div>
+    </section>
+
+    <div class="bi-pricing-grid" id="pricing-grid">
+      {tiers.map((t, i) => (
+        <div class={`bi-pricing-card ${i === 1 ? "bi-pricing-card-highlighted" : ""}`} style="cursor:pointer;">
+          <div class="bi-pricing-card-header">
+            <div class="bi-pricing-tier-name">{t.name}</div>
+            <p class="bi-pricing-tier-desc">{t.desc}</p>
+          </div>
+          <div class="bi-pricing-price">
+            <span class="bi-pricing-amount bi-price-yearly">{t.yearlyPrice}</span>
+            <span class="bi-pricing-period bi-price-yearly">/ yr</span>
+            <span class="bi-pricing-amount bi-price-monthly">{t.monthlyPrice}</span>
+            <span class="bi-pricing-period bi-price-monthly">/ mo</span>
+          </div>
+          <div class="bi-pricing-cta">
+            <Button size="lg" variant={t.cta.variant} href={t.cta.href}>{t.cta.label}</Button>
+          </div>
+          <ul class="bi-pricing-features">
+            {t.features.map((f) => (
+              <li class="bi-pricing-feature">
+                {f.included ? (
+                  <svg class="bi-pricing-feature-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                ) : (
+                  <svg class="bi-pricing-feature-icon bi-pricing-feature-missing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                )}
+                <span class={f.included ? "" : "bi-pricing-feature-missing"}>{f.text}</span>
+              </li>
+            ))}
+          </ul>
+          <hr class="bi-pricing-divider" />
+          <div class="bi-pricing-device-tag">{t.devices}</div>
+        </div>
+      ))}
+    </div>
+
+    <section class="bi-compare">
+      <h2 class="bi-compare-title">Compare plans</h2>
+      <table class="bi-compare-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Hobby</th>
+            <th>Startup / Education</th>
+            <th>Enterprise</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Price</td>
+            <td class="bi-compare-mono">
+              <span class="bi-compare-price-yearly">$60/yr</span>
+              <span class="bi-compare-price-monthly">$6/mo</span>
+            </td>
+            <td class="bi-compare-mono">
+              <span class="bi-compare-price-yearly">$2,400/yr</span>
+              <span class="bi-compare-price-monthly">$200/mo</span>
+            </td>
+            <td class="bi-compare-mono">
+              <span class="bi-compare-price-yearly">$18,000/yr</span>
+              <span class="bi-compare-price-monthly">$1,500/mo</span>
+            </td>
+          </tr>
+          {compareRows.map((row) => (
+            <tr>
+              <td>{row.feature}</td>
+              {["hobby","startup","enterprise"].map((k) => {
+                const val = row[k as "hobby" | "startup" | "enterprise"];
+                if (typeof val === "boolean") {
+                  return (
+                    <td>
+                      {val ? (
+                        <svg class="bi-compare-check" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                      ) : (
+                        <svg class="bi-compare-dash" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+                      )}
+                    </td>
+                  );
+                }
+                return <td class="bi-compare-mono">{val}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <Footer />
+  </div>
+
+  <script is:inline>
+    (function() {
+      const wrapper = document.querySelector('.bi-pricing-page');
+      const toggle = document.getElementById('billing-toggle');
+      if (!toggle || !wrapper) return;
+      const buttons = toggle.querySelectorAll('.bi-billing-btn');
+      toggle.addEventListener('click', function(e) {
+        const btn = e.target.closest('.bi-billing-btn');
+        if (!btn) return;
+        const period = btn.dataset.period;
+        if (!period) return;
+        wrapper.classList.remove('is-monthly', 'is-yearly');
+        wrapper.classList.add('is-' + period);
+        buttons.forEach(function(b) {
+          b.classList.toggle('bi-billing-btn-active', b.dataset.period === period);
+        });
+      });
+
+      const grid = document.getElementById('pricing-grid');
+      if (grid) {
+        grid.addEventListener('click', function(e) {
+          const card = e.target.closest('.bi-pricing-card');
+          if (!card) return;
+          grid.querySelectorAll('.bi-pricing-card').forEach(function(c) {
+            c.classList.remove('bi-pricing-card-highlighted');
+          });
+          card.classList.add('bi-pricing-card-highlighted');
+        });
+      }
+    })();
+  </script>
+</Layout>

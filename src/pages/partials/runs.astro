@@ -1,0 +1,67 @@
+---
+const RUNS = [
+  { id: "a3f9c1d", branch: "main", msg: "fix: pwm duty cycle rounding", device: "Teensy 4.1", status: "running", pass: 142, fail: 3, dur: "38.4s", when: "live", who: "dluman" },
+  { id: "7b2e80a", branch: "main", msg: "feat: add i2c sensor handshake suite", device: "RP2040-W", status: "pass", pass: 96, fail: 0, dur: "21.7s", when: "12m ago", who: "dluman" },
+  { id: "c14d5f3", branch: "pr/214", msg: "refactor: split adc noise tests", device: "ESP32-S3", status: "fail", pass: 51, fail: 4, dur: "44.1s", when: "31m ago", who: "mreyes" },
+  { id: "9e0a7c2", branch: "main", msg: "chore: bump toolchain to 13.2", device: "Arduino Uno R4", status: "pass", pass: 88, fail: 0, dur: "18.0s", when: "1h ago", who: "dluman" },
+  { id: "f5b1234", branch: "pr/210", msg: "test: flaky timer reproduction", device: "STM32H7", status: "warn", pass: 73, fail: 1, dur: "52.6s", when: "2h ago", who: "kpatel" },
+  { id: "2d88e10", branch: "main", msg: "feat: gpio toggle latency benchmark", device: "Raspberry Pi 5", status: "pass", pass: 120, fail: 0, dur: "29.3s", when: "3h ago", who: "mreyes" },
+];
+---
+<div style="padding:24px;display:flex;flex-direction:column;gap:18px;">
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+    {[["Runs today","38","activity"],["Pass rate","97.9%","check-circle-2"],["Avg duration","31.2s","clock"],["Devices live","6","cpu"]].map((m) => (
+      <div style="background:var(--bg-raised);border:1px solid var(--border-default);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-2);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div style="font:var(--text-label);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-tertiary);">{m[0]}</div>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg-tertiary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            {m[2]==="activity" && <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a2 2 0 0 1-3.86 0l-2.87-10.2a2 2 0 0 0-3.84 0L3.24 20.54a2 2 0 0 1-3.86 0L.93 15.11"/>}
+            {m[2]==="check-circle-2" && <><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></>}
+            {m[2]==="clock" && <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>}
+            {m[2]==="cpu" && <><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="8" height="8" x="8" y="8" rx="1"/></>}
+          </svg>
+        </div>
+        <div style="font:600 28px var(--font-mono);color:var(--fg-primary);margin-top:10px;">{m[1]}</div>
+      </div>
+    ))}
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;gap:4;background:var(--bg-inset);padding:4;border-radius:var(--r-sm);border:1px solid var(--border-subtle);">
+      {[["all","All"],["running","Running"],["fail","Failing"],["pass","Passed"]].map((t) => (
+        <button style="font:500 13px var(--font-sans);padding:6px 14px;border-radius:var(--r-xs);border:none;cursor:pointer;background:transparent;color:var(--fg-tertiary);">{t[1]}</button>
+      ))}
+    </div>
+    <span style="font:var(--text-mono-sm);color:var(--fg-tertiary);">6 runs</span>
+  </div>
+  <div style="background:var(--bg-raised);border:1px solid var(--border-default);border-radius:var(--r-lg);box-shadow:var(--shadow-2);overflow:hidden;">
+    {RUNS.map((r) => (
+      <button
+        hx-get={`/partials/detail?id=${r.id}`}
+        hx-target="#app-content"
+        style="display:grid;grid-template-columns:20px 1.6fr 1fr 0.7fr 0.7fr 110px;align-items:center;gap:16px;width:100%;text-align:left;cursor:pointer;border:none;border-bottom:1px solid var(--border-subtle);background:transparent;padding:13px 18px;transition:background .12s;"
+        onmouseenter="this.style.background='var(--bg-raised)'"
+        onmouseleave="this.style.background='transparent'"
+      >
+        <span class={r.status === "running" || r.status === "warn" ? "bi-pulse" : ""} style={`width:8px;height:8px;border-radius:50%;background:var(--${r.status === "running" ? "info" : r.status === "warn" ? "warn" : r.status === "fail" ? "fail" : "pass"});box-shadow:${r.status === "pass" || r.status === "running" ? `0 0 7px var(--${r.status === "running" ? "info" : "pass"})` : "none"};display:inline-block;flex-shrink:0;`}></span>
+        <div style="min-width:0;">
+          <div style="font:500 14px var(--font-sans);color:var(--fg-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{r.msg}</div>
+          <div style="font:var(--text-mono-sm);color:var(--fg-tertiary);margin-top:2px;">{r.id} · {r.branch} · {r.who}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font:var(--text-mono-sm);color:var(--fg-secondary);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--fg-tertiary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="8" height="8" x="8" y="8" rx="1"/></svg>
+          {r.device}
+        </div>
+        <div style="font:var(--text-mono-sm);color:var(--fg-secondary);">
+          <span style="color:var(--pass);">{r.pass}</span> / <span style={r.fail ? "color:var(--fail);" : "color:var(--fg-tertiary);"}>{r.fail}</span>
+        </div>
+        <div style="font:var(--text-mono-sm);color:var(--fg-tertiary);">{r.dur}</div>
+        <div style="justify-self:end;">
+          <span style={`display:inline-flex;align-items:center;gap:7px;font:var(--text-label);letter-spacing:0.06em;text-transform:uppercase;padding:4px 10px;border-radius:var(--r-pill);color:var(--${r.status === "running" ? "info" : r.status === "warn" ? "warn" : r.status === "fail" ? "fail" : "pass"});border:1px solid ${r.status === "running" ? "rgba(74,163,217,.4)" : r.status === "warn" ? "rgba(245,185,69,.4)" : r.status === "fail" ? "rgba(255,82,71,.4)" : "var(--border-green)"};background:${r.status === "running" ? "var(--info-bg)" : r.status === "warn" ? "var(--warn-bg)" : r.status === "fail" ? "var(--fail-bg)" : "var(--pass-bg)"};`}>
+            <span class={r.status === "running" ? "bi-pulse" : ""} style={`width:8px;height:8px;border-radius:50%;background:var(--${r.status === "running" ? "info" : r.status === "warn" ? "warn" : r.status === "fail" ? "fail" : "pass"});box-shadow:${r.status === "pass" || r.status === "running" ? `0 0 7px var(--${r.status === "running" ? "info" : "pass"})` : "none"};display:inline-block;flex-shrink:0;`}></span>
+            {r.status === "running" ? "Running" : r.status === "warn" ? "Flaky" : r.status === "fail" ? "Fail" : "Pass"}
+          </span>
+        </div>
+      </button>
+    ))}
+  </div>
+</div>

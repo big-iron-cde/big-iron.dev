@@ -1,0 +1,48 @@
+---
+import Eyebrow from "./Eyebrow.astro";
+
+const steps = [
+  {
+    icon: "git-commit-horizontal",
+    eyebrow: "Continuous integration",
+    title: "Submit through version control",
+    body: "Tests run on push through your existing CI — native GitHub integration, no new tooling to learn.",
+  },
+  {
+    icon: "cpu",
+    eyebrow: "Testing",
+    title: "Runs on real hardware",
+    body: "Real silicon, not an emulated or simulated environment. We provision and match your target device.",
+  },
+  {
+    icon: "activity",
+    eyebrow: "Results",
+    title: "Traces, logs, pass/fail",
+    body: "Signal traces and full logs land on your dashboard or back in your CI/CD pipeline in real time.",
+  },
+];
+---
+<section class="bi-steps">
+  <div class="bi-steps-header">
+    <Eyebrow><span style="margin:0 auto;">Solution</span></Eyebrow>
+    <h2 style="font:600 34px var(--font-sans);letter-spacing:-.02em;color:var(--fg-primary);margin:0 auto;max-width:620px;">
+      Hardware-in-the-loop testing as a cloud service.
+    </h2>
+  </div>
+  <div class="bi-steps-grid">
+    {steps.map((s) => (
+      <div class="bi-step">
+        <div class="bi-step-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--green-400)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            {s.icon === "git-commit-horizontal" && (<><circle cx="12" cy="12" r="3"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></>)}
+            {s.icon === "cpu" && (<><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="8" height="8" x="8" y="8" rx="1"/></>)}
+            {s.icon === "activity" && (<><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a2 2 0 0 1-3.86 0l-2.87-10.2a2 2 0 0 0-3.84 0L3.24 20.54a2 2 0 0 1-3.86 0L.93 15.11"/></>)}
+          </svg>
+        </div>
+        <div class="bi-step-eyebrow">{s.eyebrow}</div>
+        <div class="bi-step-title">{s.title}</div>
+        <p class="bi-step-body">{s.body}</p>
+      </div>
+    ))}
+  </div>
+</section>

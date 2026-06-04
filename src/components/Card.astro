@@ -1,0 +1,12 @@
+---
+interface Props {
+  live?: boolean;
+  padding?: number;
+}
+const { live = false, padding = 18 } = Astro.props;
+const liveClass = live ? "bi-card-live" : "";
+const padClass = padding === 0 ? "bi-card-p-0" : padding === 14 ? "bi-card-p-14" : padding === 16 ? "bi-card-p-16" : "";
+---
+<div class={`bi-card ${liveClass} ${padClass}`}>
+  <slot />
+</div>

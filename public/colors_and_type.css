@@ -1,0 +1,144 @@
+/* ============================================================
+   BIG IRON — Foundations: Color + Type
+   "Stripe for hardware-in-the-loop testing."
+   Deep-tech, industrial, green-on-dark. Playful but professional.
+   ============================================================ */
+
+/* ---------- Fonts (local woff2, Google Fonts fallback) ---------- */
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/SpaceGrotesk-Variable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/JetBrainsMono-Variable.woff2") format("woff2");
+}
+
+:root {
+  /* ====================== COLOR ====================== */
+
+  /* --- Brand: Iron Green --- */
+  /* The single confident green sampled from the I-beam mark. */
+  --green-100: #d8f3d4;   /* tint / on-dark highlight text */
+  --green-300: #8ee08a;   /* light accent, links on dark */
+  --green-400: #62cc60;
+  --green-500: #49b848;   /* PRIMARY — the brand green */
+  --green-600: #3a9c39;   /* hover (darker) */
+  --green-700: #2d7d2d;   /* press / active */
+  --green-900: #173d18;   /* deep tint fills, chart bands */
+  --green-glow: #5fd65d;  /* bright — used only for glow/active edges */
+
+  /* --- Neutrals: warm near-black "iron" scale --- */
+  --bg-void:    #141513;  /* page void / behind everything */
+  --bg-base:    #1b1c1a;  /* app background */
+  --bg-raised:  #212221;  /* cards, panels (matches logo plate) */
+  --bg-overlay: #2a2b29;  /* menus, popovers, hover rows */
+  --bg-inset:   #161714;  /* wells, code blocks, terminals */
+
+  --fg-primary:   #e9ece7; /* headlines, primary text */
+  --fg-secondary: #a4a99e; /* body, secondary */
+  --fg-tertiary:  #6b7066; /* captions, disabled, hints */
+  --fg-inverse:   #141513; /* text on green */
+
+  /* --- Borders / hairlines (steel) --- */
+  --border-subtle:  rgba(233, 236, 231, 0.07);
+  --border-default: rgba(233, 236, 231, 0.13);
+  --border-strong:  rgba(233, 236, 231, 0.22);
+  --border-green:   rgba(73, 184, 72, 0.45);
+
+  /* --- Semantic (oscilloscope set) --- */
+  --pass:    #49b848;   /* test pass — same as brand */
+  --pass-bg: #173d18;
+  --fail:    #ff5247;   /* test fail / error */
+  --fail-bg: #3d1714;
+  --warn:    #f5b945;   /* flaky / queued */
+  --warn-bg: #3d2f12;
+  --info:    #4aa3d9;   /* info / steel-blue signal */
+  --info-bg: #122a3a;
+
+  /* --- Trace / data-viz categorical (for signal plots) --- */
+  --trace-1: #49b848;  /* green */
+  --trace-2: #4aa3d9;  /* steel blue */
+  --trace-3: #f5b945;  /* amber */
+  --trace-4: #c97be8;  /* violet */
+  --trace-5: #38c5c5;  /* cyan */
+  --trace-6: #ff8a5b;  /* orange */
+
+  /* ====================== SPACING ====================== */
+  /* 4px base unit */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  /* ====================== RADII ====================== */
+  /* Industrial = tight, machined corners. */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+  --r-xl: 16px;
+  --r-pill: 999px;
+
+  /* ====================== ELEVATION ====================== */
+  /* On dark UI, elevation comes from surface lightness + hairline.
+     Shadows stay restrained; the green glow signals "live/active". */
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.45);
+  --shadow-2: 0 6px 20px rgba(0,0,0,0.50);
+  --shadow-3: 0 18px 48px rgba(0,0,0,0.55);
+  --glow-green: 0 0 0 1px rgba(73,184,72,0.55), 0 0 22px rgba(73,184,72,0.28);
+  --focus-ring: 0 0 0 2px var(--bg-base), 0 0 0 4px var(--green-500);
+
+  /* ====================== TYPE — families ====================== */
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* ====================== TYPE — scale ====================== */
+  /* Tightened, technical. Display is set in Space Grotesk @700. */
+  --text-display: 600 64px/1.02 var(--font-sans);
+  --text-h1:      600 44px/1.06 var(--font-sans);
+  --text-h2:      600 32px/1.12 var(--font-sans);
+  --text-h3:      500 24px/1.2  var(--font-sans);
+  --text-h4:      500 19px/1.3  var(--font-sans);
+  --text-body-lg: 400 18px/1.55 var(--font-sans);
+  --text-body:    400 15px/1.6  var(--font-sans);
+  --text-small:   400 13px/1.5  var(--font-sans);
+  --text-mono:    400 14px/1.55 var(--font-mono);
+  --text-mono-sm: 400 12px/1.5  var(--font-mono);
+  /* All-caps technical label — the brand's signature eyebrow style */
+  --text-label:   500 12px/1.1  var(--font-mono);
+  --tracking-label: 0.16em;
+  --tracking-tight: -0.02em;
+}
+
+/* ============================================================
+   Semantic element defaults — opt in by adding class "bi-type"
+   to a container, or use the utility classes directly.
+   ============================================================ */
+.bi-type h1, .bi-h1 { font: var(--text-h1); letter-spacing: var(--tracking-tight); color: var(--fg-primary); margin: 0; }
+.bi-type h2, .bi-h2 { font: var(--text-h2); letter-spacing: var(--tracking-tight); color: var(--fg-primary); margin: 0; }
+.bi-type h3, .bi-h3 { font: var(--text-h3); color: var(--fg-primary); margin: 0; }
+.bi-type h4, .bi-h4 { font: var(--text-h4); color: var(--fg-primary); margin: 0; }
+.bi-display { font: var(--text-display); letter-spacing: var(--tracking-tight); color: var(--fg-primary); margin: 0; }
+.bi-type p,  .bi-body { font: var(--text-body); color: var(--fg-secondary); margin: 0; }
+.bi-body-lg { font: var(--text-body-lg); color: var(--fg-secondary); margin: 0; }
+.bi-small { font: var(--text-small); color: var(--fg-tertiary); margin: 0; }
+.bi-mono  { font: var(--text-mono); color: var(--fg-secondary); }
+.bi-code  { font: var(--text-mono-sm); color: var(--green-300); background: var(--bg-inset);
+            border: 1px solid var(--border-subtle); border-radius: var(--r-xs); padding: 0.1em 0.4em; }
+.bi-label { font: var(--text-label); letter-spacing: var(--tracking-label);
+            text-transform: uppercase; color: var(--green-500); }
+.bi-type a, .bi-link { color: var(--green-300); text-decoration: none; border-bottom: 1px solid var(--border-green); }
+.bi-type a:hover, .bi-link:hover { color: var(--green-100); }

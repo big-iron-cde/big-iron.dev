@@ -1,0 +1,12 @@
+---
+interface Props {
+  variant?: "green" | "info";
+}
+const { variant = "green" } = Astro.props;
+const lineClass = variant === "info" ? "bi-eyebrow-info-line" : "";
+const textClass = variant === "info" ? "bi-eyebrow-info-text" : "";
+---
+<div class="bi-eyebrow">
+  <span class={`bi-eyebrow-line ${lineClass}`}></span>
+  <span class={`bi-eyebrow-text ${textClass}`}><slot /></span>
+</div>

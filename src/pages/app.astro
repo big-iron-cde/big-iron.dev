@@ -1,0 +1,174 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const NAV = [
+  { id: "runs", label: "Test runs", icon: "activity" },
+  { id: "devices", label: "Device matrix", icon: "cpu" },
+  { id: "pipelines", label: "Pipelines", icon: "git-branch" },
+  { id: "traces", label: "Signal library", icon: "radio" },
+  { id: "usage", label: "Usage", icon: "gauge" },
+];
+
+const RUNS = [
+  { id: "a3f9c1d", branch: "main", msg: "fix: pwm duty cycle rounding", device: "Teensy 4.1", status: "running", pass: 142, fail: 3, dur: "38.4s", when: "live", who: "dluman" },
+  { id: "7b2e80a", branch: "main", msg: "feat: add i2c sensor handshake suite", device: "RP2040-W", status: "pass", pass: 96, fail: 0, dur: "21.7s", when: "12m ago", who: "dluman" },
+  { id: "c14d5f3", branch: "pr/214", msg: "refactor: split adc noise tests", device: "ESP32-S3", status: "fail", pass: 51, fail: 4, dur: "44.1s", when: "31m ago", who: "mreyes" },
+  { id: "9e0a7c2", branch: "main", msg: "chore: bump toolchain to 13.2", device: "Arduino Uno R4", status: "pass", pass: 88, fail: 0, dur: "18.0s", when: "1h ago", who: "dluman" },
+  { id: "f5b1234", branch: "pr/210", msg: "test: flaky timer reproduction", device: "STM32H7", status: "warn", pass: 73, fail: 1, dur: "52.6s", when: "2h ago", who: "kpatel" },
+  { id: "2d88e10", branch: "main", msg: "feat: gpio toggle latency benchmark", device: "Raspberry Pi 5", status: "pass", pass: 120, fail: 0, dur: "29.3s", when: "3h ago", who: "mreyes" },
+];
+
+function statusColor(status: string) {
+  if (status === "running") return "info";
+  if (status === "warn") return "warn";
+  if (status === "fail") return "fail";
+  return "pass";
+}
+
+function statusLabel(status: string) {
+  if (status === "running") return "Running";
+  if (status === "warn") return "Flaky";
+  if (status === "fail") return "Fail";
+  return "Pass";
+}
+
+function statusBorder(status: string) {
+  if (status === "running") return "rgba(74,163,217,.4)";
+  if (status === "warn") return "rgba(245,185,69,.4)";
+  if (status === "fail") return "rgba(255,82,71,.4)";
+  return "var(--border-green)";
+}
+
+function statusBg(status: string) {
+  if (status === "running") return "var(--info-bg)";
+  if (status === "warn") return "var(--warn-bg)";
+  if (status === "fail") return "var(--fail-bg)";
+  return "var(--pass-bg)";
+}
+---
+<Layout title="Big Iron — Platform">
+  <div class="bi-app">
+    <aside class="bi-sidebar">
+      <div class="bi-sidebar-logo">
+        <a href="/" class="bi-logo">
+          <img src="/assets/logo-mark-transparent.png" alt="Big Iron" class="bi-logo-img" style="height:26px;width:26px;" />
+        </a>
+      </div>
+      <div class="bi-sidebar-section-title">Workspace</div>
+      <nav class="bi-sidebar-nav">
+        {NAV.map((n) => (
+          <button
+            hx-get={`/partials/${n.id}`}
+            hx-target="#app-content"
+            hx-push-url="false"
+            class="bi-sidebar-link"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--fg-tertiary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              {n.icon === "activity" && <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a2 2 0 0 1-3.86 0l-2.87-10.2a2 2 0 0 0-3.84 0L3.24 20.54a2 2 0 0 1-3.86 0L.93 15.11"/>}
+              {n.icon === "cpu" && <><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="8" height="8" x="8" y="8" rx="1"/></>}
+              {n.icon === "git-branch" && <><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></>}
+              {n.icon === "radio" && <><path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></>}
+              {n.icon === "gauge" && <><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></>}
+            </svg>
+            {n.label}
+          </button>
+        ))}
+      </nav>
+      <div class="bi-sidebar-usage">
+        <div class="bi-usage-card">
+          <div class="bi-usage-title">CI jobs today</div>
+          <div class="bi-usage-value">
+            <span class="bi-usage-number">38</span>
+            <span class="bi-usage-unit">/ unlimited</span>
+          </div>
+          <div class="bi-usage-bar"><div class="bi-usage-fill"></div></div>
+        </div>
+        <div class="bi-account">
+          <div class="bi-account-avatar">DL</div>
+          <div class="bi-flex-col">
+            <span class="bi-account-name">Douglas L.</span>
+            <span class="bi-account-tier">Startup tier</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="bi-app-main">
+      <header class="bi-topbar">
+        <div class="bi-topbar-left">
+          <h1 class="bi-topbar-title">Test runs</h1>
+        </div>
+        <div class="bi-topbar-right">
+          <div class="bi-topbar-search">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--fg-tertiary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="bi-topbar-search-text">Search runs…</span>
+          </div>
+          <a href="/partials/newtest" hx-get="/partials/newtest" hx-target="#app-content" class="bi-btn bi-btn-primary">
+            <span class="bi-btn-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            </span>
+            New test
+          </a>
+        </div>
+      </header>
+
+      <main id="app-content" class="bi-app-content">
+        <div class="bi-screen">
+          <div class="bi-metrics-grid">
+            {[["Runs today","38","activity"],["Pass rate","97.9%","check-circle-2"],["Avg duration","31.2s","clock"],["Devices live","6","cpu"]].map((m) => (
+              <div class="bi-card">
+                <div class="bi-metric-card-header">
+                  <div class="bi-metric-title">{m[0]}</div>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg-tertiary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    {m[2]==="activity" && <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a2 2 0 0 1-3.86 0l-2.87-10.2a2 2 0 0 0-3.84 0L3.24 20.54a2 2 0 0 1-3.86 0L.93 15.11"/>}
+                    {m[2]==="check-circle-2" && <><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></>}
+                    {m[2]==="clock" && <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>}
+                    {m[2]==="cpu" && <><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="8" height="8" x="8" y="8" rx="1"/></>}
+                  </svg>
+                </div>
+                <div class="bi-metric-value">{m[1]}</div>
+              </div>
+            ))}
+          </div>
+          <div class="bi-filter-bar">
+            <div class="bi-filter-tabs">
+              {[["all","All"],["running","Running"],["fail","Failing"],["pass","Passed"]].map((t, i) => (
+                <button class={i === 0 ? "bi-filter-tab bi-filter-tab-active" : "bi-filter-tab"}>{t[1]}</button>
+              ))}
+            </div>
+            <span class="bi-run-count">6 runs</span>
+          </div>
+          <div class="bi-card bi-run-list">
+            {RUNS.map((r) => (
+              <button
+                hx-get={`/partials/detail?id=${r.id}`}
+                hx-target="#app-content"
+                class="bi-run-row"
+              >
+                <span class={`bi-status-dot ${r.status === "running" || r.status === "warn" ? "bi-pulse" : ""} bi-status-dot-${statusColor(r.status)}`}></span>
+                <div style="min-width:0;">
+                  <div class="bi-run-msg">{r.msg}</div>
+                  <div class="bi-run-meta">{r.id} · {r.branch} · {r.who}</div>
+                </div>
+                <div class="bi-run-device">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--fg-tertiary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="8" height="8" x="8" y="8" rx="1"/></svg>
+                  {r.device}
+                </div>
+                <div class="bi-run-stats">
+                  <span class="bi-run-pass">{r.pass}</span> / <span class={r.fail ? "bi-run-fail" : "bi-run-dur"}>{r.fail}</span>
+                </div>
+                <div class="bi-run-dur">{r.dur}</div>
+                <div class="bi-run-chip">
+                  <span class="bi-chip" style={`color:var(--${statusColor(r.status)});border:1px solid ${statusBorder(r.status)};background:${statusBg(r.status)};`}>
+                    <span class={`bi-status-dot ${r.status === "running" ? "bi-pulse" : ""} bi-status-dot-${statusColor(r.status)}`}></span>
+                    {statusLabel(r.status)}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</Layout>

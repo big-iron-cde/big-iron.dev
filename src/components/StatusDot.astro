@@ -1,0 +1,10 @@
+---
+interface Props {
+  status: string;
+  pulse?: boolean;
+}
+const { status, pulse = false } = Astro.props;
+const pulseClass = pulse ? "bi-pulse" : "";
+const colorClass = `bi-status-dot-${status}`;
+---
+<span class={`bi-status-dot ${pulseClass} ${colorClass}`}></span>
